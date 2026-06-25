@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dealership Category Finder</title>
+<style>
+  :root{
+    --ink:#1b1f23;
+    --paper:#f6f4ef;
+    --panel:#ffffff;
+    --line:#dcd6c9;
+    --accent:#b8472b;
+    --accent-soft:#f1e2da;
+    --muted:#6b6458;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Courier New', ui-monospace, monospace;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{
+    max-width:760px;
+    margin:0 auto;
+    padding:48px 24px 80px;
+  }
+  header{
+    border-bottom:2px solid var(--ink);
+    padding-bottom:20px;
+    margin-bottom:36px;
+  }
+  .eyebrow{
+    font-size:12px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--accent);
+    margin:0 0 8px;
+    font-weight:700;
+  }
+  h1{
+    font-family:Georgia, 'Times New Roman', serif;
+    font-size:32px;
+    margin:0 0 6px;
+    line-height:1.15;
+  }
+  .sub{
+    margin:0;
+    color:var(--muted);
+    font-size:14px;
+    line-height:1.5;
+  }
+  .controls{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+    margin-bottom:36px;
+  }
+  @media (max-width:560px){
+    .controls{grid-template-columns:1fr;}
+  }
+  label{
+    display:block;
+    font-size:11px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:8px;
+    font-weight:700;
+  }
+  select{
+    width:100%;
+    padding:12px 14px;
+    border:2px solid var(--ink);
+    background:var(--panel);
+    color:var(--ink);
+    font-family:inherit;
+    font-size:15px;
+    border-radius:0;
+    appearance:none;
+    -webkit-appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%231b1f23' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;
+    background-position:right 14px center;
+  }
+  select:focus{
+    outline:3px solid var(--accent);
+    outline-offset:2px;
+  }
+  .result-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    border-bottom:1px solid var(--line);
+    padding-bottom:10px;
+    margin-bottom:4px;
+  }
+  .result-head h2{
+    font-family:Georgia, serif;
+    font-size:18px;
+    margin:0;
+  }
+  .count{
+    font-size:12px;
+    color:var(--muted);
+  }
+  ul.results{
+    list-style:none;
+    margin:0;
+    padding:0;
+  }
+  ul.results li{
+    padding:14px 4px;
+    border-bottom:1px solid var(--line);
+    font-size:15px;
+    display:flex;
+    align-items:baseline;
+    gap:12px;
+  }
+  ul.results li .tag{
+    font-size:10px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--accent);
+    border:1px solid var(--accent-soft);
+    background:var(--accent-soft);
+    padding:2px 6px;
+    white-space:nowrap;
+  }
+  .empty{
+    padding:32px 4px;
+    color:var(--muted);
+    font-size:14px;
+  }
+  footer{
+    margin-top:48px;
+    font-size:11px;
+    color:var(--muted);
+    border-top:1px solid var(--line);
+    padding-top:16px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Category Lookup</p>
+    <h1>Dealership Category Finder</h1>
+    <p class="sub">Pick a make and a department to see the matching business categories.</p>
+  </header>
+
+  <div class="controls">
+    <div>
+      <label for="oem">OEM / Make</label>
+      <select id="oem"></select>
+    </div>
+    <div>
+      <label for="dept">Department</label>
+      <select id="dept"></select>
+    </div>
+  </div>
+
+  <div class="result-head">
+    <h2 id="result-title">Categories</h2>
+    <span class="count" id="result-count"></span>
+  </div>
+  <ul class="results" id="results"></ul>
+
+  <footer>Categories sourced from the dealership classification list. "General" categories apply to any make.</footer>
+</div>
+
+<script>
+const DATA = [
+{"category": "Car dealer", "oem": "Any", "department": "Sales"},
+{"category": "Car finance and loan company", "oem": "Any", "department": "Sales"},
+{"category": "Car leasing service", "oem": "Any", "department": "Sales"},
+{"category": "Used car dealer", "oem": "Any", "department": "Sales"},
+{"category": "Used truck dealer", "oem": "Any", "department": "Sales"},
+{"category": "Truck dealer", "oem": "Any", "department": "Sales"},
+{"category": "Electric motor vehicle dealer", "oem": "Any", "department": "Sales"},
+{"category": "Auto repair shop", "oem": "Any", "department": "Service"},
+{"category": "Auto tune up service", "oem": "Any", "department": "Service"},
+{"category": "Car repair and maintenance", "oem": "Any", "department": "Service"},
+{"category": "Mechanic", "oem": "Any", "department": "Service"},
+{"category": "Oil Change service", "oem": "Any", "department": "Service"},
+{"category": "Truck repair shop", "oem": "Any", "department": "Service"},
+{"category": "Auto air conditioning service", "oem": "Any", "department": "Service"},
+{"category": "Auto body shop", "oem": "Any", "department": "Body Shop"},
+{"category": "Auto bodywork mechanic", "oem": "Any", "department": "Body Shop"},
+{"category": "Auto dent removal service", "oem": "Any", "department": "Body Shop"},
+{"category": "Auto electrical service", "oem": "Any", "department": "Service"},
+{"category": "Auto glass shop", "oem": "Any", "department": "Body Shop"},
+{"category": "Auto painting", "oem": "Any", "department": "Body Shop"},
+{"category": "Auto radiator repair service", "oem": "Any", "department": "Service"},
+{"category": "Brake shop", "oem": "Any", "department": "Parts"},
+{"category": "Car detailing service", "oem": "Any", "department": "Service"},
+{"category": "Car inspection station", "oem": "Any", "department": "Service"},
+{"category": "Transmission shop", "oem": "Any", "department": "Service"},
+{"category": "Wheel alignment service", "oem": "Any", "department": "Service"},
+{"category": "Auto body parts supplier", "oem": "Any", "department": "Parts"},
+{"category": "Auto parts store", "oem": "Any", "department": "Parts"},
+{"category": "Auto sunroof shop", "oem": "Any", "department": "Parts"},
+{"category": "Car accessories store", "oem": "Any", "department": "Parts"},
+{"category": "Car battery store", "oem": "Any", "department": "Parts"},
+{"category": "Muffler shop", "oem": "Any", "department": "Parts"},
+{"category": "Racing car parts store", "oem": "Any", "department": "Parts"},
+{"category": "Tire shop", "oem": "Any", "department": "Parts"},
+{"category": "Truck accessories store", "oem": "Any", "department": "Parts"},
+{"category": "Truck parts supplier", "oem": "Any", "department": "Parts"},
+{"category": "Used tire shop", "oem": "Any", "department": "Parts"},
+{"category": "Auto broker", "oem": "Any", "department": "Sales"},
+{"category": "Auto market", "oem": "Any", "department": "Sales"},
+{"category": "Motor vehicle dealer", "oem": "Any", "department": "Sales"},
+{"category": "Chevrolet dealer", "oem": "Chevrolet", "department": "Sales"},
+{"category": "Honda dealer", "oem": "Honda", "department": "Sales"},
+{"category": "Nissan dealer", "oem": "Nissan", "department": "Sales"},
+{"category": "Toyota dealer", "oem": "Toyota", "department": "Sales"},
+{"category": "Genesis dealer", "oem": "Genesis", "department": "Sales"},
+{"category": "Hyundai dealer", "oem": "Hyundai", "department": "Sales"},
+{"category": "Chrysler dealer", "oem": "Chrysler", "department": "Sales"},
+{"category": "Jeep dealer", "oem": "Jeep", "department": "Sales"},
+{"category": "Dodge dealer", "oem": "Dodge", "department": "Sales"},
+{"category": "Ram dealer", "oem": "Ram", "department": "Sales"},
+{"category": "BMW dealer", "oem": "BMW", "department": "Sales"},
+{"category": "MINI dealer", "oem": "MINI", "department": "Sales"},
+{"category": "Buick dealer", "oem": "Buick", "department": "Sales"},
+{"category": "GMC dealer", "oem": "GMC", "department": "Sales"},
+{"category": "Cadillac dealer", "oem": "Cadillac", "department": "Sales"},
+{"category": "Volkswagen dealer", "oem": "Volkswagen", "department": "Sales"},
+{"category": "Subaru dealer", "oem": "Subaru", "department": "Sales"},
+{"category": "Audi dealer", "oem": "Audi", "department": "Sales"}
+];
+
+const oemSelect = document.getElementById('oem');
+const deptSelect = document.getElementById('dept');
+const resultsEl = document.getElementById('results');
+const titleEl = document.getElementById('result-title');
+const countEl = document.getElementById('result-count');
+
+const oems = Array.from(new Set(DATA.filter(d => d.oem !== 'Any').map(d => d.oem))).sort();
+const depts = Array.from(new Set(DATA.map(d => d.department))).sort();
+
+oemSelect.innerHTML = oems.map(o => `<option value="${o}">${o}</option>`).join('');
+deptSelect.innerHTML = depts.map(d => `<option value="${d}">${d}</option>`).join('');
+
+function render(){
+  const oem = oemSelect.value;
+  const dept = deptSelect.value;
+  const matches = DATA.filter(d => d.department === dept && (d.oem === oem || d.oem === 'Any'));
+
+  titleEl.textContent = `${oem} — ${dept}`;
+  countEl.textContent = matches.length === 1 ? '1 category' : `${matches.length} categories`;
+
+  if(matches.length === 0){
+    resultsEl.innerHTML = '<li class="empty">No categories found for this combination.</li>';
+    return;
+  }
+
+  resultsEl.innerHTML = matches.map(m => `
+    <li>
+      <span class="tag">${m.oem === 'Any' ? 'General' : m.oem}</span>
+      <span>${m.category}</span>
+    </li>
+  `).join('');
+}
+
+oemSelect.addEventListener('change', render);
+deptSelect.addEventListener('change', render);
+render();
+</script>
+</body>
+</html>
